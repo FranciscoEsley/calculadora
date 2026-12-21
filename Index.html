@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador Financeiro Inteligente</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --input: #334155;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --purple: #a855f7;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px 12px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .card {
+            background-color: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text);
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        input {
+            background-color: var(--input);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px;
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 8px 0 14px 0;
+            cursor: pointer;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--purple);
+            cursor: pointer;
+        }
+
+        .checkbox-row label {
+            color: var(--text);
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .expense-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .expense-row input {
+            flex: 1;
+        }
+
+        .btn-remove {
+            background-color: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            width: 44px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-remove:hover {
+            opacity: 0.85;
+        }
+
+        .btn-add {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px;
+            width: 100%;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 6px;
+            transition: background 0.2s;
+        }
+
+        .btn-add:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.95rem;
+        }
+
+        .metric-row:last-child {
+            border-bottom: none;
+        }
+
+        .metric-value {
+            font-weight: 700;
+        }
+
+        .alert-box {
+            border-radius: 12px;
+            padding: 14px;
+            margin-top: 14px;
+            font-size: 0.88rem;
+            line-height: 1.4;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .alert-neutral {
+            background-color: rgba(148, 163, 184, 0.1);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            color: var(--text-muted);
+        }
+
+        .alert-danger {
+            background-color: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--danger);
+            color: #fca5a5;
+        }
+
+        .alert-warning {
+            background-color: rgba(245, 158, 11, 0.15);
+            border: 1px solid var(--warning);
+            color: #fcd34d;
+        }
+
+        .alert-success {
+            background-color: rgba(16, 185, 129, 0.15);
+            border: 1px solid var(--success);
+            color: #6ee7b7;
+        }
+
+        .btn-optimize {
+            background-color: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: 600;
+            margin-top: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+        }
+
+        .btn-optimize:hover {
+            background-color: var(--accent);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Renda</h2>
+        <div class="field">
+            <label for="income">Renda mensal (R$)</label>
+            <input type="number" id="income" placeholder="Ex: 2000" oninput="recalculate()">
+        </div>
+
+        <div class="field">
+            <label for="reservePct">Reserva desejada (%)</label>
+            <input type="number" id="reservePct" placeholder="Ex: 20" oninput="recalculate()">
+        </div>
+
+        <!-- Opção de Segunda Reserva -->
+        <div class="checkbox-row" onclick="toggleCheckboxDirect()">
+            <input type="checkbox" id="enableSecondReserve" onchange="toggleSecondReserve()" onclick="event.stopPropagation()">
+            <label for="enableSecondReserve">Ativar segunda reserva</label>
+        </div>
+
+        <div class="field" id="secondReserveField" style="display: none;">
+            <label for="secondReservePct" style="color: var(--purple);">Segunda reserva (%)</label>
+            <input type="number" id="secondReservePct" placeholder="Ex: 10" oninput="recalculate()">
+        </div>
+
+        <!-- Botão Atualizado -->
+        <button class="btn-optimize" onclick="autoOptimize()">⚡ Otimizar Distribuição</button>
+    </div>
+
+    <div class="card">
+        <h2>Despesas</h2>
+        <div id="expenseList"></div>
+        <button class="btn-add" onclick="addExpenseInput()">+ Adicionar despesa</button>
+    </div>
+
+    <div class="card">
+        <h2>Diagnóstico em Tempo Real</h2>
+        
+        <div class="metric-row">
+            <span>Total de Despesas:</span>
+            <span class="metric-value" id="dispExpenses">R$ 0,00</span>
+        </div>
+        <div class="metric-row">
+            <span>Aporte para Reserva:</span>
+            <span class="metric-value" id="dispReserve" style="color: var(--accent);">R$ 0,00</span>
+        </div>
+        <div class="metric-row" id="rowSecondReserve" style="display: none;">
+            <span>Aporte 2ª Reserva:</span>
+            <span class="metric-value" id="dispSecondReserve" style="color: var(--purple);">R$ 0,00</span>
+        </div>
+        <div class="metric-row">
+            <span>Folga Livre no Mês:</span>
+            <span class="metric-value" id="dispFree">R$ 0,00</span>
+        </div>
+
+        <div id="alertBox" class="alert-box alert-neutral">
+            Digite sua renda e despesas acima para gerar o diagnóstico.
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let expenses = [''];
+
+    function renderExpenses() {
+        const list = document.getElementById('expenseList');
+        list.innerHTML = '';
+        expenses.forEach((val, index) => {
+            const row = document.createElement('div');
+            row.className = 'expense-row';
+            row.innerHTML = `
+                <input type="number" placeholder="R$ 0" value="${val}" oninput="updateExpense(${index}, this.value)">
+                <button class="btn-remove" onclick="removeExpense(${index})">✕</button>
+            `;
+            list.appendChild(row);
+        });
+    }
+
+    function addExpenseInput() {
+        expenses.push('');
+        renderExpenses();
+    }
+
+    function removeExpense(index) {
+        expenses.splice(index, 1);
+        if (expenses.length === 0) expenses.push('');
+        renderExpenses();
+        recalculate();
+    }
+
+    function updateExpense(index, val) {
+        expenses[index] = val;
+        recalculate();
+    }
+
+    function toggleCheckboxDirect() {
+        const cb = document.getElementById('enableSecondReserve');
+        cb.checked = !cb.checked;
+        toggleSecondReserve();
+    }
+
+    function toggleSecondReserve() {
+        const checked = document.getElementById('enableSecondReserve').checked;
+        document.getElementById('secondReserveField').style.display = checked ? 'flex' : 'none';
+        document.getElementById('rowSecondReserve').style.display = checked ? 'flex' : 'none';
+        if (!checked) {
+            document.getElementById('secondReservePct').value = '';
+        }
+        recalculate();
+    }
+
+    function formatBRL(value) {
+        return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function recalculate() {
+        const incomeInput = document.getElementById('income').value;
+        const reserveInput = document.getElementById('reservePct').value;
+        const secondReserveInput = document.getElementById('secondReservePct').value;
+        const isSecondActive = document.getElementById('enableSecondReserve').checked;
+
+        const income = parseFloat(incomeInput) || 0;
+        const reservePct = parseFloat(reserveInput) || 0;
+        const secondReservePct = isSecondActive ? (parseFloat(secondReserveInput) || 0) : 0;
+
+        const totalExpenses = expenses.reduce((acc, curr) => acc + (parseFloat(curr) || 0), 0);
+        const reserveVal = income * (reservePct / 100);
+        const secondReserveVal = income * (secondReservePct / 100);
+
+        const freeCash = income - totalExpenses - reserveVal - secondReserveVal;
+
+        document.getElementById('dispExpenses').innerText = formatBRL(totalExpenses);
+        document.getElementById('dispReserve').innerText = `${formatBRL(reserveVal)} (${reservePct}%)`;
+        document.getElementById('dispSecondReserve').innerText = `${formatBRL(secondReserveVal)} (${secondReservePct}%)`;
+        
+        const dispFree = document.getElementById('dispFree');
+        dispFree.innerText = formatBRL(freeCash);
+
+        const alertBox = document.getElementById('alertBox');
+
+        if (!incomeInput || income <= 0) {
+            dispFree.style.color = "var(--text)";
+            alertBox.className = "alert-box alert-neutral";
+            alertBox.innerHTML = `Preencha sua renda e despesas acima para gerar o diagnóstico.`;
+            return;
+        }
+
+        const target3Months = totalExpenses * 3;
+        const monthsToTarget = reserveVal > 0 ? (target3Months / reserveVal).toFixed(1) : '∞';
+        const minAcceptableBuffer = Math.max(100, income * 0.05);
+
+        if (freeCash < 0) {
+            dispFree.style.color = "var(--danger)";
+            alertBox.className = "alert-box alert-danger";
+            alertBox.innerHTML = `
+                <strong>⚠️ DÉFICIT DETECTADO</strong>
+                O saldo está negativo em <b>${formatBRL(freeCash)}</b>. Reduza as % de reserva para equilibrar o mês.
+            `;
+        } else if (freeCash < minAcceptableBuffer) {
+            dispFree.style.color = "var(--warning)";
+            alertBox.className = "alert-box alert-warning";
+            alertBox.innerHTML = `
+                <strong>⚠️ MARGEM APERTADA</strong>
+                Sua folga livre de <b>${formatBRL(freeCash)}</b> é muito baixa para o seu padrão de renda.
+                <br>👉 <i>Dica: Aumente sua folga livre para ter respiro em imprevistos.</i>
+            `;
+        } else {
+            dispFree.style.color = "var(--success)";
+            alertBox.className = "alert-box alert-success";
+            alertBox.innerHTML = `
+                <strong>✅ ORÇAMENTO EQUILIBRADO</strong>
+                Folga livre mensal: <b>${formatBRL(freeCash)}</b>.
+                ${totalExpenses > 0 ? `<br>🛡️ <b>Meta de 3 Meses (${formatBRL(target3Months)}):</b> Atingida em aprox. <b>${monthsToTarget} meses</b>.` : ''}
+            `;
+        }
+    }
+
+    function autoOptimize() {
+        const income = parseFloat(document.getElementById('income').value) || 0;
+        const totalExpenses = expenses.reduce((acc, curr) => acc + (parseFloat(curr) || 0), 0);
+        const isSecondActive = document.getElementById('enableSecondReserve').checked;
+
+        if (income <= 0) {
+            alert("Preencha primeiro a sua renda mensal.");
+            return;
+        }
+
+        // Folga proporcional inteligente (20% da renda, mín R$ 150)
+        const safeBuffer = Math.max(150, income * 0.20);
+        let available = income - totalExpenses - safeBuffer;
+
+        if (available <= 0) {
+            available = income - totalExpenses - 100;
+            if (available <= 0) {
+                alert("Suas despesas consom quase toda a sua renda. Reduza gastos antes de definir reservas altas.");
+                document.getElementById('reservePct').value = 0;
+                if (isSecondActive) document.getElementById('secondReservePct').value = 0;
+                recalculate();
+                return;
+            }
+        }
+
+        if (isSecondActive) {
+            // Divide inteligentemente: 70% Emergência / 30% Metas ou Investimentos
+            let pct1 = Math.floor(((available * 0.70) / income) * 100);
+            let pct2 = Math.floor(((available * 0.30) / income) * 100);
+
+            if (pct1 > 35) pct1 = 35;
+            if (pct2 > 15) pct2 = 15;
+
+            document.getElementById('reservePct').value = pct1;
+            document.getElementById('secondReservePct').value = pct2;
+        } else {
+            // Reserva única
+            let optimalPct = Math.floor((available / income) * 100);
+            if (optimalPct > 50) optimalPct = 50;
+
+            document.getElementById('reservePct').value = optimalPct;
+        }
+
+        recalculate();
+    }
+
+    renderExpenses();
+</script>
+
+</body>
+</html>
